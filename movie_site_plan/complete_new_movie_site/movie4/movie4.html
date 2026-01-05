@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MOVIESTOWN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;background:black;color:white;font-family:Arial}
+
+/* ===== NAVBAR ===== */
+.navbar{
+  position:fixed;
+  top:0;
+  width:100%;
+  background:black;
+  z-index:1000;
+  box-shadow:0 0 15px rgba(0,240,255,.3)
+}
+
+/* ===== TOP BAR ===== */
+.nav-top{
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 18px;
+}
+
+/* ===== LOGO CENTER ===== */
+.logo{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:26px;
+  font-weight:bold;
+  letter-spacing:4px;
+  color:#00f0ff;
+  animation:neonText 2.5s infinite alternate;
+  z-index:2;
+}
+.logo::after{
+  content:"";
+  position:absolute;
+  inset:-12px;
+  background:linear-gradient(90deg,#00f0ff,#ff00ff,#00f0ff);
+  background-size:300% 300%;
+  filter:blur(22px);
+  z-index:-1;
+  animation:neonBg 3s linear infinite
+}
+@keyframes neonText{
+  0%{text-shadow:0 0 10px #00f0ff}
+  100%{text-shadow:0 0 30px #ff00ff}
+}
+@keyframes neonBg{
+  0%{background-position:0% 50%}
+  100%{background-position:300% 50%}
+}
+
+/* ===== CONTROLS ===== */
+.controls{
+  margin-left:auto;
+  display:flex;
+  gap:8px;
+  align-items:center
+}
+.controls input,.controls select{
+  padding:8px 12px;
+  border-radius:18px;
+  border:none;
+}
+.controls button{
+  padding:8px 14px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(135deg,#00f0ff,#7c00ff);
+  color:white;
+  cursor:pointer
+}
+.apply-btn,.reset-btn{display:none}
+.reset-btn{background:#333}
+.year-filter{display:none;max-width:120px}
+
+/* ===== NAV SECOND ROW ===== */
+.nav-bottom{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  padding:12px 18px;
+}
+
+/* ===== CATEGORY CENTER ===== */
+.categories{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+.categories button{
+  padding:6px 16px;
+  border-radius:18px;
+  border:none;
+  background:#111;
+  color:white;
+  cursor:pointer
+}
+.categories button.active{
+  background:#00f0ff;
+  color:black;
+  font-weight:bold
+}
+
+/* ===== PAGINATION (TOP RIGHT FIXED) ===== */
+.pagination{
+  display:flex;
+  gap:6px;
+  justify-content:flex-end;   /* right aligned */
+  padding-right:28px;         /* right spacing */
+}
+.pagination button{
+  padding:6px 12px;
+  border:none;
+  border-radius:14px;
+  background:#111;
+  color:white;
+  cursor:pointer
+}
+.pagination button.active{
+  background:#00f0ff;
+  color:black
+}
+.pagination .prev-btn{
+  background:linear-gradient(135deg,#00f0ff,#0066ff);
+  color:black;
+  font-weight:bold
+}
+.pagination .next-btn{
+  background:linear-gradient(135deg,#ff00ff,#ff004c);
+  color:white;
+  font-weight:bold
+}
+.pagination button:disabled{
+  opacity:.4;
+  cursor:not-allowed
+}
+
+/* ===== OFFSET ===== */
+.offset{height:220px}
+
+/* ===== LAYOUT ===== */
+.layout{display:grid;grid-template-columns:200px 1fr 200px}
+.ad{background:#050505;color:#555;display:flex;align-items:center;justify-content:center}
+
+/* ===== GRID ===== */
+.movie-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:22px;
+  padding:22px;
+}
+.movie-card{
+  background:#050505;
+  border-radius:15px;
+  overflow:hidden
+}
+.movie-card img{
+  width:100%;
+  height:320px;
+  object-fit:cover
+}
+.btns{
+  display:flex;
+  justify-content:space-around;
+  padding:12px
+}
+.view{
+  background:#00f0ff;
+  color:black;
+  border:none;
+  border-radius:20px;
+  padding:8px 16px
+}
+.download{
+  background:#ff004c;
+  color:white;
+  border:none;
+  border-radius:20px;
+  padding:8px 16px
+}
+
+/* ===== NO RESULT ===== */
+.no-result{
+  text-align:center;
+  padding:40px;
+  font-size:20px;
+  color:#777;
+  display:none
+}
+.no-result span{
+  display:block;
+  margin-top:10px;
+  color:#00f0ff;
+  cursor:pointer
+}
+
+/* ===== FOOT PAGINATION CENTER ===== */
+#paginationBottom{
+  justify-content:center;
+  margin-bottom:20px;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .ad{display:none}
+  .nav-top{flex-wrap:wrap}
+  .controls{width:100%;justify-content:center;margin-top:12px}
+  .nav-bottom{grid-template-columns:1fr}
+  .pagination{justify-content:center;padding-right:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+  <div class="nav-top">
+    <div style="width:200px"></div>
+    <div class="logo">MOVIESTOWN</div>
+
+    <div class="controls">
+      <input id="searchInput" placeholder="Search...">
+      <button onclick="searchMovies()">Search</button>
+
+      <select id="sortSelect" onchange="onFilterChange()">
+        <option value="">Sort</option>
+        <option value="az">A–Z</option>
+        <option value="za">Z–A</option>
+        <option value="new">Newest</option>
+        <option value="old">Oldest</option>
+      </select>
+
+      <select id="yearFilter" class="year-filter" onchange="onFilterChange()">
+        <option value="">Year</option>
+        <option value="2020-2025">2020–2025</option>
+        <option value="2015-2019">2015–2019</option>
+        <option value="2010-2014">2010–2014</option>
+      </select>
+
+      <button id="applyBtn" class="apply-btn" onclick="applyFilters()">Apply</button>
+      <button id="resetBtn" class="reset-btn" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <div></div>
+
+    <div class="categories">
+      <button class="active" onclick="setType('all')">All</button>
+      <button onclick="setType('movie')">Movies</button>
+      <button onclick="setType('series')">Web Series</button>
+    </div>
+
+    <div class="pagination" id="paginationTop"></div>
+  </div>
+
+</div>
+
+<div class="offset"></div>
+
+<div class="layout">
+  <div class="ad">Google Ad</div>
+  <div>
+    <div class="no-result" id="noResult">
+      No result found
+      <span onclick="goHome()">Back to Home</span>
+      <span onclick="goPrevious()">Previous Menu</span>
+    </div>
+    <div class="movie-grid" id="grid"></div>
+    <div class="pagination" id="paginationBottom"></div>
+  </div>
+  <div class="ad">Google Ad</div>
+</div>
+<script>
+/* =========================================================
+   PHASE 2 – STEP 4
+   MOVIE DETAIL PAGE CONNECTION (index.html)
+========================================================= */
+
+/* ===============================
+   DATABASE
+=============================== */
+const MOVIE_DB = [
+  {
+    id: 1,
+    title: "Inception",
+    year: 2010,
+    type: "movie",
+    poster: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
+    view: "#",
+    download: "#"
+  },
+  {
+    id: 2,
+    title: "Interstellar",
+    year: 2014,
+    type: "movie",
+    poster: "https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg",
+    view: "#",
+    download: "#"
+  },
+  {
+    id: 3,
+    title: "Joker",
+    year: 2019,
+    type: "movie",
+    poster: "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
+    view: "#",
+    download: "#"
+  },
+  {
+    id: 4,
+    title: "Money Heist",
+    year: 2017,
+    type: "series",
+    poster: "https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
+    view: "#",
+    download: "#"
+  },
+  {
+    id: 5,
+    title: "Sacred Games",
+    year: 2018,
+    type: "series",
+    poster: "https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg",
+    view: "#",
+    download: "#"
+  }
+];
+
+/* ===============================
+   STATE
+=============================== */
+const ALL_MOVIES = [...MOVIE_DB];
+let filteredMovies = [...ALL_MOVIES];
+
+let currentPage = 1;
+const PER_PAGE = 6;
+
+let activeType = "all";
+let searchQuery = "";
+let sortBy = "";
+let yearRange = "";
+
+/* ===============================
+   DOM
+=============================== */
+const grid = document.getElementById("grid");
+const noResult = document.getElementById("noResult");
+const paginationTop = document.getElementById("paginationTop");
+const paginationBottom = document.getElementById("paginationBottom");
+
+/* ===============================
+   CATEGORY
+=============================== */
+function setType(type) {
+  activeType = type;
+  currentPage = 1;
+
+  document.querySelectorAll(".categories button")
+    .forEach(btn => btn.classList.remove("active"));
+  event.target.classList.add("active");
+
+  applyAllFilters();
+}
+
+/* ===============================
+   CENTRAL FILTER
+=============================== */
+function applyAllFilters() {
+  filteredMovies = ALL_MOVIES.filter(movie => {
+
+    if (activeType !== "all" && movie.type !== activeType) return false;
+
+    if (searchQuery &&
+        !movie.title.toLowerCase().includes(searchQuery)) return false;
+
+    if (yearRange) {
+      const [from, to] = yearRange.split("-").map(Number);
+      if (movie.year < from || movie.year > to) return false;
+    }
+
+    return true;
+  });
+
+  if (sortBy === "az") filteredMovies.sort((a,b)=>a.title.localeCompare(b.title));
+  if (sortBy === "za") filteredMovies.sort((a,b)=>b.title.localeCompare(a.title));
+  if (sortBy === "new") filteredMovies.sort((a,b)=>b.year-a.year);
+  if (sortBy === "old") filteredMovies.sort((a,b)=>a.year-b.year);
+
+  renderMovies();
+}
+
+/* ===============================
+   SEARCH
+=============================== */
+function searchMovies() {
+  searchQuery = searchInput.value.toLowerCase().trim();
+  currentPage = 1;
+  applyAllFilters();
+}
+
+/* ===============================
+   SORT / YEAR
+=============================== */
+function onFilterChange() {
+  sortBy = sortSelect.value;
+  yearRange = yearFilter.value;
+
+  yearFilter.style.display = sortBy ? "inline-block" : "none";
+  const active = sortBy || yearRange;
+  applyBtn.style.display = resetBtn.style.display = active ? "inline-block" : "none";
+}
+
+function applyFilters() {
+  currentPage = 1;
+  applyAllFilters();
+}
+
+/* ===============================
+   RESET
+=============================== */
+function resetFilters() {
+  activeType = "all";
+  searchQuery = "";
+  sortBy = "";
+  yearRange = "";
+  currentPage = 1;
+
+  searchInput.value = "";
+  sortSelect.value = "";
+  yearFilter.value = "";
+  yearFilter.style.display = "none";
+  applyBtn.style.display = resetBtn.style.display = "none";
+
+  document.querySelectorAll(".categories button")
+    .forEach(btn => btn.classList.remove("active"));
+  document.querySelector(".categories button").classList.add("active");
+
+  applyAllFilters();
+}
+
+/* =========================================================
+   🔥 MOVIE DETAIL PAGE REDIRECT (NEW ADDITION)
+   ========================================================= */
+function openMovie(id) {
+  // Movie detail page pe bhej rahe hain
+  window.location.href = `movie.html?id=${id}`;
+}
+
+/* ===============================
+   RENDER MOVIES (FAST)
+=============================== */
+function renderMovies() {
+  grid.innerHTML = "";
+
+  if (!filteredMovies.length) {
+    noResult.style.display = "block";
+    paginationTop.innerHTML = paginationBottom.innerHTML = "";
+    return;
+  }
+
+  noResult.style.display = "none";
+
+  const fragment = document.createDocumentFragment();
+
+  filteredMovies
+    .slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE)
+    .forEach(movie => {
+
+      const card = document.createElement("div");
+      card.className = "movie-card";
+
+      card.innerHTML = `
+        <img src="${movie.poster}" loading="lazy">
+        <div class="btns">
+          <!-- 👇 YAHI SE movie.html open hota hai -->
+          <button class="view" onclick="openMovie(${movie.id})">View</button>
+          <button class="download" onclick="window.open('${movie.download}','_blank','noopener')">Download</button>
+        </div>
+      `;
+
+      fragment.appendChild(card);
+    });
+
+  grid.appendChild(fragment);
+  renderPagination();
+}
+
+/* ===============================
+   PAGINATION
+=============================== */
+function renderPagination() {
+  const total = Math.ceil(filteredMovies.length / PER_PAGE);
+  paginationTop.innerHTML = paginationBottom.innerHTML = "";
+
+  const add = (p,text,page,disabled=false,active=false)=>{
+    const b=document.createElement("button");
+    b.textContent=text;
+    if(active) b.classList.add("active");
+    b.disabled=disabled;
+    b.onclick=()=>{currentPage=page;renderMovies();};
+    p.appendChild(b);
+  };
+
+  [paginationTop,paginationBottom].forEach(p=>{
+    add(p,"Prev",currentPage-1,currentPage===1);
+    for(let i=1;i<=total;i++) add(p,i,i,false,i===currentPage);
+    add(p,"Next",currentPage+1,currentPage===total);
+  });
+}
+
+/* ===============================
+   INITIAL LOAD
+=============================== */
+renderMovies();
+</script>
+
+
+</body>
+</html>

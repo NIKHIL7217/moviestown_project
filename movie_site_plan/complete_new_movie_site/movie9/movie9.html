@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MOVIESTOWN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ================= SEO META TAGS ================= -->
+<meta name="description"
+content="MovieTown is a movie and web series discovery platform. Search movies, filter by year, browse web series and find where to watch online.">
+
+<meta name="keywords"
+content="movies, web series, watch movies online, movie search, movie database, bollywood, hollywood">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="MovieTown – Movies & Web Series Platform">
+<meta property="og:description" content="Discover movies and web series with search and filters on MovieTown.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yourdomain.com/">
+<meta property="og:image" content="https://yourdomain.com/logo.png">
+<!-- ================================================== -->
+
+<style>
+body{margin:0;background:black;color:white;font-family:Arial}
+
+/* ===== NAVBAR ===== */
+.navbar{position:fixed;top:0;width:100%;background:black;z-index:1000;box-shadow:0 0 15px rgba(0,240,255,.3)}
+.nav-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+
+/* ===== LOGO ===== */
+.logo{position:absolute;left:50%;transform:translateX(-50%);font-size:26px;font-weight:bold;letter-spacing:4px;color:#00f0ff;animation:neonText 2.5s infinite alternate}
+.logo::after{content:"";position:absolute;inset:-12px;background:linear-gradient(90deg,#00f0ff,#ff00ff,#00f0ff);background-size:300% 300%;filter:blur(22px);z-index:-1;animation:neonBg 3s linear infinite}
+@keyframes neonText{0%{text-shadow:0 0 10px #00f0ff}100%{text-shadow:0 0 30px #ff00ff}}
+@keyframes neonBg{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+
+/* ===== CONTROLS ===== */
+.controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+.controls input,.controls select{padding:8px 12px;border-radius:18px;border:none}
+.controls button{padding:8px 14px;border:none;border-radius:18px;background:linear-gradient(135deg,#00f0ff,#7c00ff);color:white;cursor:pointer}
+.apply-btn,.reset-btn{display:none}
+.reset-btn{background:#333}
+.year-filter{display:none;max-width:120px}
+
+/* ===== NAV BOTTOM ===== */
+.nav-bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 18px}
+
+/* ===== CATEGORIES ===== */
+.categories{display:flex;justify-content:center;gap:12px}
+.categories button{padding:6px 16px;border-radius:18px;border:none;background:#111;color:white;cursor:pointer}
+.categories button.active{background:#00f0ff;color:black;font-weight:bold}
+
+/* ===== PAGINATION ===== */
+.pagination{display:flex;gap:6px;justify-content:flex-end;padding-right:28px}
+.pagination button{padding:6px 12px;border:none;border-radius:14px;background:#111;color:white;cursor:pointer}
+.pagination button.active{background:#00f0ff;color:black}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+
+.offset{height:220px}
+.layout{display:grid;grid-template-columns:200px 1fr 200px}
+.ad{background:#050505;color:#555;display:flex;align-items:center;justify-content:center}
+
+/* ===== GRID ===== */
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;padding:22px}
+.movie-card{background:#050505;border-radius:15px;overflow:hidden}
+.movie-card img{width:100%;height:320px;object-fit:cover}
+.btns{display:flex;justify-content:space-around;padding:12px}
+.view{background:#00f0ff;color:black;border:none;border-radius:20px;padding:8px 16px}
+.download{background:#ff004c;color:white;border:none;border-radius:20px;padding:8px 16px}
+
+/* ===== NO RESULT ===== */
+.no-result{text-align:center;padding:40px;font-size:20px;color:#777;display:none}
+.no-result span{display:block;margin-top:10px;color:#00f0ff;cursor:pointer}
+
+#paginationBottom{justify-content:center;margin-bottom:20px}
+
+@media(max-width:900px){
+.layout{grid-template-columns:1fr}
+.ad{display:none}
+.nav-top{flex-wrap:wrap}
+.controls{width:100%;justify-content:center;margin-top:12px}
+.nav-bottom{grid-template-columns:1fr}
+.pagination{justify-content:center;padding-right:0}
+}
+/* =================================================
+   PATCH: NEON PREV / NEXT (LOGO INSPIRED)
+   EXISTING CSS SAFE
+================================================= */
+
+.pagination button:first-child,
+.pagination button:last-child{
+  background:linear-gradient(135deg,#00f0ff,#ff00ff);
+  color:black;
+  font-weight:bold;
+  box-shadow:0 0 12px rgba(0,240,255,.6);
+  transition:.3s;
+}
+
+.pagination button:first-child:hover,
+.pagination button:last-child:hover{
+  box-shadow:0 0 22px rgba(255,0,255,.9);
+  transform:scale(1.05);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="nav-top">
+    <div style="width:200px"></div>
+    <div class="logo">MOVIESTOWN</div>
+
+    <div class="controls">
+      <input id="searchInput" placeholder="Search...">
+      <button onclick="searchMovies()">Search</button>
+
+      <select id="sortSelect" onchange="onFilterChange()">
+        <option value="">Sort</option>
+        <option value="az">A–Z</option>
+        <option value="za">Z–A</option>
+        <option value="new">Newest</option>
+        <option value="old">Oldest</option>
+      </select>
+
+      <select id="yearFilter" class="year-filter" onchange="onFilterChange()">
+        <option value="">Year</option>
+        <option value="2020-2025">2020–2025</option>
+        <option value="2015-2019">2015–2019</option>
+        <option value="2010-2014">2010–2014</option>
+      </select>
+
+      <button id="applyBtn" class="apply-btn" onclick="applyFilters()">Apply</button>
+      <button id="resetBtn" class="reset-btn" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <div></div>
+    <div class="categories">
+      <button class="active" onclick="setType('all', this)">All</button>
+      <button onclick="setType('movie', this)">Movies</button>
+      <button onclick="setType('series', this)">Web Series</button>
+    </div>
+    <div class="pagination" id="paginationTop"></div>
+  </div>
+</div>
+
+<div class="offset"></div>
+
+<div class="layout">
+  <div class="ad">Google Ad</div>
+  <div>
+    <div class="no-result" id="noResult">
+      No result found
+      <span onclick="goHome()">Back to Home</span>
+      <span onclick="goPrevious()">Previous Menu</span>
+    </div>
+    <div class="movie-grid" id="grid"></div>
+    <div class="pagination" id="paginationBottom"></div>
+  </div>
+  <div class="ad">Google Ad</div>
+</div>
+
+<script>
+/* ================= DATABASE ================= */
+const MOVIE_DB=[
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:5,title:"Sacred Games",year:2018,type:"series",poster:"https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:5,title:"Sacred Games",year:2018,type:"series",poster:"https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:5,title:"Sacred Games",year:2018,type:"series",poster:"https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:5,title:"Sacred Games",year:2018,type:"series",poster:"https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:5,title:"Sacred Games",year:2018,type:"series",poster:"https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:1,title:"Inception",year:2010,type:"movie",poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+{id:2,title:"Interstellar",year:2014,type:"movie",poster:"https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg"},
+{id:3,title:"Joker",year:2019,type:"movie",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"},
+{id:4,title:"Money Heist",year:2017,type:"series",poster:"https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg"},
+{id:5,title:"Sacred Games",year:2018,type:"series",poster:"https://image.tmdb.org/t/p/w500/3jL1CzJxG9ZKx8hC7RZx7rV1JkL.jpg"}
+];
+
+const ALL_MOVIES=[...MOVIE_DB];
+let filteredMovies=[...ALL_MOVIES];
+let currentPage=1;
+const PER_PAGE=6;
+
+let activeType="all",searchQuery="",sortBy="",yearRange="";
+let lastState=null;
+
+/* ================= CATEGORY ================= */
+function setType(type,el){
+  activeType=type;
+  currentPage=1;
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  applyAllFilters();
+  document.title=
+    type==="movie"?"Movies Collection | MovieTown":
+    type==="series"?"Web Series Collection | MovieTown":
+    "MovieTown – Movies & Web Series Platform";
+}
+
+/* ================= FILTER ================= */
+function applyAllFilters(){
+  lastState={activeType,searchQuery,sortBy,yearRange,currentPage};
+  filteredMovies=ALL_MOVIES.filter(m=>{
+    if(activeType!=="all" && m.type!==activeType) return false;
+    if(searchQuery && !m.title.toLowerCase().includes(searchQuery)) return false;
+    if(yearRange){
+      const [f,t]=yearRange.split("-").map(Number);
+      if(m.year<f||m.year>t) return false;
+    }
+    return true;
+  });
+  renderMovies();
+}
+
+/* ================= SEARCH ================= */
+function searchMovies(){
+  searchQuery=searchInput.value.toLowerCase().trim();
+  currentPage=1;
+  applyAllFilters();
+  if(searchQuery) document.title=`Search results for "${searchQuery}" | MovieTown`;
+}
+
+/* ================= SORT/YEAR ================= */
+function onFilterChange(){
+  sortBy=sortSelect.value;
+  yearRange=yearFilter.value;
+  yearFilter.style.display=sortBy?"inline-block":"none";
+  applyBtn.style.display=resetBtn.style.display=(sortBy||yearRange)?"inline-block":"none";
+}
+function applyFilters(){currentPage=1;applyAllFilters();}
+
+/* ================= RESET ================= */
+function resetFilters(){
+  activeType="all";searchQuery="";sortBy="";yearRange="";currentPage=1;
+  searchInput.value="";sortSelect.value="";yearFilter.value="";
+  yearFilter.style.display="none";applyBtn.style.display=resetBtn.style.display="none";
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  document.querySelector(".categories button").classList.add("active");
+  document.title="MovieTown – Movies & Web Series Platform";
+  applyAllFilters();
+}
+
+/* ================= BACK HOME ================= */
+function goHome(){resetFilters();}
+
+/* ================= PREVIOUS ================= */
+function goPrevious(){
+  if(!lastState) return;
+  activeType=lastState.activeType;
+  searchQuery=lastState.searchQuery;
+  sortBy=lastState.sortBy;
+  yearRange=lastState.yearRange;
+  currentPage=lastState.currentPage;
+  searchInput.value=searchQuery;
+  sortSelect.value=sortBy;
+  yearFilter.value=yearRange;
+  yearFilter.style.display=sortBy?"inline-block":"none";
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".categories button")[{all:0,movie:1,series:2}[activeType]].classList.add("active");
+  applyAllFilters();
+}
+
+/* ================= RENDER ================= */
+function renderMovies(){
+  grid.innerHTML="";
+  if(!filteredMovies.length){
+    noResult.style.display="block";
+    paginationTop.innerHTML=paginationBottom.innerHTML="";
+    return;
+  }
+  noResult.style.display="none";
+  const frag=document.createDocumentFragment();
+  filteredMovies.slice((currentPage-1)*PER_PAGE,currentPage*PER_PAGE).forEach(m=>{
+    const c=document.createElement("div");
+    c.className="movie-card";
+    c.innerHTML=`<img src="${m.poster}"><div class="btns"><button class="view">View</button></div>`;
+    frag.appendChild(c);
+  });
+  grid.appendChild(frag);
+  renderPagination();
+}
+
+/* ================= PAGINATION ================= */
+function renderPagination(){
+  const total=Math.ceil(filteredMovies.length/PER_PAGE);
+  paginationTop.innerHTML=paginationBottom.innerHTML="";
+  const add=(p,t,pg,d=false,a=false)=>{
+    const b=document.createElement("button");
+    b.textContent=t;if(a)b.classList.add("active");b.disabled=d;
+    b.onclick=()=>{currentPage=pg;renderMovies();};
+    p.appendChild(b);
+  };
+  [paginationTop,paginationBottom].forEach(p=>{
+    add(p,"Prev",currentPage-1,currentPage===1);
+    for(let i=1;i<=total;i++)add(p,i,i,false,i===currentPage);
+    add(p,"Next",currentPage+1,currentPage===total);
+  });
+}
+/* =========================================================
+   PATCH: REAL PREVIOUS MENU (HISTORY STACK)
+   NO UI / LOGIC BREAK
+========================================================= */
+
+// History stack (multiple previous states)
+const stateStack = [];
+
+// Save current state safely
+function pushState() {
+  stateStack.push({
+    activeType,
+    searchQuery,
+    sortBy,
+    yearRange,
+    currentPage
+  });
+}
+
+/* ---- WRAP EXISTING FUNCTIONS (SAFE) ---- */
+
+// wrap setType
+const __setType = setType;
+setType = function(type, el){
+  pushState();
+  __setType(type, el);
+};
+
+// wrap search
+const __searchMovies = searchMovies;
+searchMovies = function(){
+  pushState();
+  __searchMovies();
+};
+
+// wrap applyFilters
+const __applyFilters = applyFilters;
+applyFilters = function(){
+  pushState();
+  __applyFilters();
+};
+
+/* ---- FIXED PREVIOUS MENU ---- */
+function goPrevious(){
+  if(!stateStack.length) return;
+
+  const prev = stateStack.pop();
+
+  activeType = prev.activeType;
+  searchQuery = prev.searchQuery;
+  sortBy = prev.sortBy;
+  yearRange = prev.yearRange;
+  currentPage = prev.currentPage;
+
+  // Restore inputs
+  searchInput.value = searchQuery;
+  sortSelect.value = sortBy;
+  yearFilter.value = yearRange;
+  yearFilter.style.display = sortBy ? "inline-block" : "none";
+
+  // Restore category active state
+  document.querySelectorAll(".categories button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  const map = { all:0, movie:1, series:2 };
+  document.querySelectorAll(".categories button")[map[activeType]]
+    .classList.add("active");
+
+  applyAllFilters();
+}
+
+renderMovies();
+</script>
+
+</body>
+</html>
