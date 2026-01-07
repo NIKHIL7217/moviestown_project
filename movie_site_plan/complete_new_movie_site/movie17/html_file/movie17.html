@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MOVIESTOWN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ================= SEO META TAGS ================= -->
+<meta name="description"
+content="MovieTown is a movie and web series discovery platform. Search movies, filter by year, browse web series and find where to watch online.">
+
+<meta name="keywords"
+content="movies, web series, watch movies online, movie search, movie database, bollywood, hollywood">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="MovieTown – Movies & Web Series Platform">
+<meta property="og:description" content="Discover movies and web series with search and filters on MovieTown.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yourdomain.com/">
+<meta property="og:image" content="https://yourdomain.com/logo.png">
+<!-- ================================================== -->
+
+<!-- css of moviestown -->
+<link rel="stylesheet" href="../css_movie_page/moviestown_css.css">
+
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="nav-top">
+    <div style="width:200px"></div>
+    <div class="logo">MOVIESTOWN</div>
+
+    <div class="controls">
+      <input id="searchInput" placeholder="Search...">
+      <button onclick="searchMovies()">Search</button>
+
+      <select id="sortSelect" onchange="onFilterChange()">
+        <option value="">Sort</option>
+        <option value="az">A–Z</option>
+        <option value="za">Z–A</option>
+        <option value="new">Newest</option>
+        <option value="old">Oldest</option>
+      </select>
+
+      <select id="yearFilter" class="year-filter" onchange="onFilterChange()">
+        <option value="">Year</option>
+        <option value="2020-2025">2020–2025</option>
+        <option value="2015-2019">2015–2019</option>
+        <option value="2010-2014">2010–2014</option>
+      </select>
+
+      <button id="applyBtn" class="apply-btn" onclick="applyFilters()">Apply</button>
+      <button id="resetBtn" class="reset-btn" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <div></div>
+    <div class="categories">
+      <button class="active" onclick="setType('all', this)">All</button>
+      <button onclick="setType('movie', this)">Movies</button>
+      <button onclick="setType('series', this)">Web Series</button>
+    </div>
+    <div class="pagination" id="paginationTop"></div>
+  </div>
+</div>
+
+<div class="offset"></div>
+
+<div class="layout">
+  <div class="ad">Google Ad</div>
+  <div>
+    <div class="no-result" id="noResult">
+      No result found
+      <span onclick="goHome()">Back to Home</span>
+      <span onclick="goPrevious()">Previous Menu</span>
+    </div>
+    <div class="movie-grid" id="grid"></div>
+    <div class="pagination" id="paginationBottom"></div>
+  </div>
+  <div class="ad">Google Ad</div>
+</div>
+
+<!-- javascript of moviestown -->
+<script src="../js_movie_page/moviestown_js.js" defer></script>
+
+</body>
+</html>
